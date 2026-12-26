@@ -1,0 +1,21 @@
+{
+  "name": "Dr. K - Excavaciones en Catamarca",
+  "short_name": "Dr. K",
+  "description": "Juego arqueológico: el Pueblo Perdido de la Quebrada (cultura Aguada) y El Shincal de Quimivil (inca), en Catamarca.",
+  "lang": "es-AR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1a1512",
+  "theme_color": "#4a3424",
+  "categories": ["games", "education"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
