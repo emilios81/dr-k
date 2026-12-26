@@ -14,7 +14,12 @@ class GameEscritorio extends GameRecinto {
     }
 
     drawPortada() {
-        this.portada ??= new PortadaNOA(this.assets.get('portada_noa'));
+        if (!this.portada) {
+            // sin la imagen de portada no hay inicio: se vuelve a cargar (ver index.html)
+            if (!this.assets.has('portada_noa')) { window.cargaFallida(); return; }
+            this.portada = new PortadaNOA(this.assets.get('portada_noa'));
+            window.cargaLista();
+        }
         this.hud.tituloAlto = this.portada.dibujar(this.ctx, this.canvasWidth, this.height);
     }
 

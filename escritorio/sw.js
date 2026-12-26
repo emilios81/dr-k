@@ -3,7 +3,7 @@
 // actual (y se actualiza la copia); la copia guardada solo se usa offline.
 // Así un cambio en el juego se ve al recargar, sin quedar pegado a una
 // versión vieja. Cambiar CACHE_NAME descarta las copias anteriores.
-const CACHE_NAME = 'drk-v24';
+const CACHE_NAME = 'drk-v25';
 const ASSETS = [
     './',
     './index.html',

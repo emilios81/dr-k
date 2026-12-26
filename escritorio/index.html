@@ -10,6 +10,55 @@
     <meta name="apple-mobile-web-app-title" content="Dr. K">
 
     <title>Dr. K - Excavaciones en Catamarca</title>
+    <script>
+    // Si un archivo no llega (al servidor a veces le falla uno), la página se
+    // vuelve a cargar sola, hasta tres veces. Si aun así no arranca, lo dice y
+    // deja un botón, en lugar de quedar vacía. Va acá, antes que todo lo demás,
+    // para que ande aunque lo que falte sea el estilo o el propio juego.
+    (function () {
+        var CLAVE = 'drk_recargas', ESPERAS = [700, 2000, 4500], avisado = false;
+        function llevar(n) {      // cuántas veces ya se recargó; sin memoria no se arriesga a recargar sin fin
+            try {
+                if (n === undefined) return Number(sessionStorage.getItem(CLAVE)) || 0;
+                if (n) sessionStorage.setItem(CLAVE, n); else sessionStorage.removeItem(CLAVE);
+                return n;
+            } catch (e) { return ESPERAS.length; }
+        }
+        function cartel(texto, conBoton) {
+            var caja = document.createElement('div'), p = document.createElement('p');
+            caja.id = 'aviso-carga';
+            caja.setAttribute('role', 'status');
+            caja.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;' +
+                'align-items:center;justify-content:center;padding:24px;text-align:center;background:#1a1512;color:#e29578;' +
+                "font:bold 22px 'Courier New',monospace";
+            p.textContent = texto;
+            caja.appendChild(p);
+            if (conBoton) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = 'Volver a intentar';
+                b.style.cssText = "padding:14px 22px;font:bold 18px 'Courier New',monospace;color:#ffcf87;background:#382718;border:2px solid #c49558;cursor:pointer";
+                b.onclick = function () { llevar(0); location.reload(); };
+                caja.appendChild(b);
+            }
+            (document.body || document.documentElement).appendChild(caja);
+        }
+        window.cargaFallida = function () {
+            if (avisado) return;
+            avisado = true;
+            var n = llevar();
+            if (n < ESPERAS.length && llevar(n + 1) === n + 1) {
+                cartel('Volviendo a cargar…', false);
+                setTimeout(function () { location.reload(); }, ESPERAS[n]);
+            } else cartel('No se pudo cargar el juego. Puede ser la conexión.', true);
+        };
+        window.cargaLista = function () { llevar(0); };
+        window.addEventListener('error', function (e) {
+            var t = e.target;
+            if (t && (t.tagName === 'SCRIPT' || (t.tagName === 'LINK' && t.rel === 'stylesheet'))) window.cargaFallida();
+        }, true);
+    })();
+    </script>
     <link rel="stylesheet" href="css/style.css">
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="icon.svg">
