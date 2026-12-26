@@ -9,8 +9,8 @@
 // el galope; fila 2, la voltereta de a 30 grados. Mira a la izquierda.
 class Ututucu {
     static CLAVE = 'idkfa';
-    static CELDA = 88;
-    static PIE = 84;                 // renglón de la celda que se apoya en el suelo
+    static CELDA = 52;
+    static PIE = 48;                 // renglón de la celda que se apoya en el suelo
     static ASOMA = 1.15;             // segundos que se queda en la boca de la cueva
     static VELOCIDAD = 540;          // px por segundo cavando
     static SALTO = 0.95;
@@ -66,8 +66,8 @@ class Ututucu {
         this.pendiente = false;
         this.lado = -this.lado;      // una vez de cada lado
         this.dir = this.lado;        // hacia dónde corre
-        this.xIni = this.dir > 0 ? ex.minX + 62 : ex.maxX - 62;
-        this.xFin = this.dir > 0 ? ex.maxX - 50 : ex.minX + 50;
+        this.xIni = this.dir > 0 ? ex.minX + 40 : ex.maxX - 40;
+        this.xFin = this.dir > 0 ? ex.maxX - 34 : ex.minX + 34;
         this.x = this.xIni;
         this.pasar('asoma');
         g.conClave = true;
@@ -101,10 +101,10 @@ class Ututucu {
         const g = this.juego, y = this.suelo(this.x);
         if (this.t < 0.45) {
             g.temblar(0.35);
-            if (Math.random() < dt * 60) this.tirar(this.x + (Math.random() - 0.5) * 80, y - 12, 1, 110);
+            if (Math.random() < dt * 36) this.tirar(this.x + (Math.random() - 0.5) * 48, y - 8, 1, 110);
         }
         if (this.t >= Ututucu.ASOMA) {
-            this.tirar(this.x, y - 14, 14, 260);
+            this.tirar(this.x, y - 10, 12, 240);
             g.sound.salto();
             this.pasar('corre');
         }
@@ -115,7 +115,7 @@ class Ututucu {
         // arranca con impulso y va cada vez más rápido
         const d = Math.min(largo, Ututucu.VELOCIDAD * this.t * (0.72 + 0.28 * Math.min(1, this.t)));
         this.x = this.xIni + this.dir * d;
-        const hocico = this.x + this.dir * 46, ex = g.excavation;
+        const hocico = this.x + this.dir * 28, ex = g.excavation;
         ex.bricks[this.fila].forEach(b => {
             const c = b.x + b.width / 2;
             if (b.status !== 1 || (hocico - c) * this.dir < 0) return;
@@ -138,7 +138,7 @@ class Ututucu {
         const k = Math.min(1, this.t / Ututucu.SALTO);
         this.x = this.xSalto + (this.xCae - this.xSalto) * k;
         if (k < 1) return;
-        this.tirar(this.x, this.suelo(this.x) - 6, 20, 300);
+        this.tirar(this.x, this.suelo(this.x) - 6, 16, 270);
         this.juego.sound.zambullida();
         this.juego.temblar(1);
         this.pasar('hunde');
@@ -155,7 +155,7 @@ class Ututucu {
             const a = -Math.PI * (0.12 + 0.76 * Math.random()), v = fuerza * (0.45 + 0.75 * Math.random());
             this.cascotes.push({
                 x: x + (Math.random() - 0.5) * 26, y: y + (Math.random() - 0.5) * 16,
-                vx: Math.cos(a) * v * 0.8, vy: Math.sin(a) * v, lado: 4 + 2 * Math.floor(Math.random() * 4),
+                vx: Math.cos(a) * v * 0.8, vy: Math.sin(a) * v, lado: 4 + 2 * Math.floor(Math.random() * 3),
                 color: tierra[Math.floor(Math.random() * tierra.length)], vida: 0.7 + Math.random() * 0.5,
             });
         }
@@ -188,7 +188,6 @@ class Ututucu {
         ctx.rect(0, 0, g.width, g.height);
         ctx.clip();
         ctx.imageSmoothingEnabled = false;
-        if (this.activo && img) this['ver_' + this.fase](ctx, img);
         this.cascotes.forEach(c => {
             const x = Math.round(c.x / 2) * 2, y = Math.round(c.y / 2) * 2;
             ctx.globalAlpha = Math.min(1, c.vida * 4);
@@ -199,17 +198,19 @@ class Ututucu {
             ctx.fillStyle = 'rgba(255, 226, 180, 0.35)';
             ctx.fillRect(x, y, c.lado, 2);
         });
+        ctx.globalAlpha = 1;
+        if (this.activo && img) this['ver_' + this.fase](ctx, img);   // delante de la tierra, que si no lo tapa
         ctx.restore();
     }
 
     // La boca de la cueva vacía, que crece (k de 0 a 1) desde el suelo
     boca(ctx, img, x, k, espejo) {
-        const y = this.suelo(x) + 6;
+        const y = this.suelo(x) + 4;
         ctx.save();
         ctx.beginPath();
         ctx.rect(0, 0, this.juego.width, y);
         ctx.clip();
-        this.cuadro(ctx, img, 0, 0, x, y + (1 - k) * 40, Ututucu.PIE, espejo);
+        this.cuadro(ctx, img, 0, 0, x, y + (1 - k) * 24, Ututucu.PIE, espejo);
         ctx.restore();
     }
 
@@ -219,20 +220,20 @@ class Ututucu {
         const i = t < 0.32 ? 1 : t < 0.42 ? 2 : t < 0.5 ? 3 : t < 0.6 ? 4 : t < 0.74 ? 5 : t < 0.82 ? 6 :
             Math.floor(t * 16) % 2 ? 7 : 5;
         const tirita = t > 0.82 ? (Math.floor(t * 30) % 2) * 2 : 0;
-        this.cuadro(ctx, img, 0, i, this.x + tirita, this.suelo(this.x) + 6, Ututucu.PIE, espejo);
+        this.cuadro(ctx, img, 0, i, this.x + tirita, this.suelo(this.x) + 4, Ututucu.PIE, espejo);
     }
 
     ver_corre(ctx, img) {
         const espejo = this.dir > 0, t = this.t;
         if (t < 0.35) this.boca(ctx, img, this.xIni, Math.min(1, (0.35 - t) / 0.2), espejo);
-        const paso = t * 3.6, brinco = Math.abs(Math.sin(paso * Math.PI)) * 16;
-        const salida = Math.sin(Math.min(1, t / 0.3) * Math.PI) * 34;     // sale de la cueva de un salto
+        const paso = t * 3.6, brinco = Math.abs(Math.sin(paso * Math.PI)) * 12;
+        const salida = Math.sin(Math.min(1, t / 0.3) * Math.PI) * 26;     // sale de la cueva de un salto
         this.cuadro(ctx, img, 1, Math.floor(paso * 4) % 4, this.x, this.suelo(this.x) + 2 - Math.max(brinco, salida), Ututucu.PIE, espejo);
     }
 
     ver_salta(ctx, img) {
         const k = Math.min(1, this.t / Ututucu.SALTO), espejo = this.dir > 0;
-        const y0 = this.suelo(this.xSalto) - 40, y1 = this.suelo(this.xCae) - 20;
+        const y0 = this.suelo(this.xSalto) - 26, y1 = this.suelo(this.xCae) - 14;
         const alto = Math.min(230, y0 - 150);                              // sin pasar la zaranda
         const y = y0 + (y1 - y0) * k - 4 * alto * k * (1 - k);
         this.cuadro(ctx, img, 2, Math.floor(k * 15.99) % 12, this.x, y, Ututucu.CELDA / 2, espejo);
@@ -245,7 +246,7 @@ class Ututucu {
         ctx.beginPath();
         ctx.rect(0, 0, this.juego.width, y);
         ctx.clip();
-        this.cuadro(ctx, img, 2, 4, this.x, y - 20 + k * 110, Ututucu.CELDA / 2, espejo);
+        this.cuadro(ctx, img, 2, 4, this.x, y - 14 + k * 66, Ututucu.CELDA / 2, espejo);
         ctx.restore();
         const h = Ututucu.HUNDE;
         this.boca(ctx, img, this.x, Math.min(1, this.t / 0.08, (h - this.t) / 0.15), espejo);

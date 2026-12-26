@@ -3,7 +3,7 @@
 // actual (y se actualiza la copia); la copia guardada solo se usa offline.
 // CACHE_NAME lo pone herramientas/sincronizar-movil.js con la huella de los
 // archivos: cuando algo cambia, se descarta la copia vieja.
-const CACHE_NAME = 'drk-25d-movil-4d545559cd';
+const CACHE_NAME = 'drk-25d-movil-bc40ab0ded';
 const ASSETS = [
     './',
     './index.html',
